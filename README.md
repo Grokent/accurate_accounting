@@ -5,37 +5,50 @@
 # Accurate Accounting
 
 A BepInEx 5 / Harmony mod for **Solar Expanse** that corrects several mistakes in
-the game's income accounting: the upkeep tooltip's income units, communication
-satellite double counting, research upkeep being charged to every company from
-the player's research slot, the player buy-warning using another company's
-three-month cost, and daily income missing from the end-game "money earned"
-statistic.
+the game's income accounting. Solar Expanse gets most of the income maths right,
+but several totals are displayed or charged in the wrong place. This mod makes
+the accounting add up.
 
 Every fix is independent and can be switched off in the config, so a fix that
 does not behave as expected can be isolated without removing the mod.
 
-## The fixes
+## The problem
 
-1. **Upkeep tooltip income units** — the tooltip prints the game's per-day
-   `IncomeSummary` next to monthly expenses and a monthly balance. The Income,
-   Colonists and Communication Satellites lines are therefore 30x too small.
-   The mod scales the tooltip copy to a month; the stored summary is untouched,
-   so other mods that read it keep the game's original value.
-2. **Communication satellite income sharing** — a comm-sat facility is paid the
-   income of the whole body's coverage. Two separate comm-sat facilities over
-   one body are each paid the full amount. The mod pays each facility its
-   capacity share of that pool, so the total equals the single-facility value.
-3. **Research upkeep per company** — `ObjectInfoManager` reads the *player's*
-   `ResearchManager` inside the per-company cost loop, so every AI company is
-   charged the player's research upkeep (and AI costs change when the player
-   starts or stops research). The mod uses the company being calculated.
-4. **Player buy-warning cost** — `EconomySystem.LastCalcualteThreeMonthsCost` is
-   one field written for every company in the daily loop, and the buy-offer
-   dialog reads it as the player's cost. The mod recomputes it from the
-   player's own daily cost after the loop.
-5. **End-game "money earned"** — daily income is added with
-   `AddMoney(income)` (the default `registerProfit: false`), so colonist and
-   comm-sat income never reaches `TotalProfit`. The mod registers that income.
+- **Upkeep tooltip units** — the tooltip builds a per-day `IncomeSummary`, then
+  prints it beside monthly expenses and a monthly balance. Income, Colonists
+  and Communication Satellites look 30x smaller than they are, and the
+  breakdown does not reconcile with Expenses.
+- **Communication satellite double count** — each comm-sat facility is paid the
+  income of the whole body's coverage. Two separate facilities over the same
+  body are both paid the full amount, roughly doubling the planet's satellite
+  income.
+- **Research upkeep on the wrong company** — the per-company cost loop reads the
+  player's `ResearchManager`, so every AI company is charged the player's
+  research upkeep, and starting or stopping player research changes AI costs.
+- **Buy warning from the wrong company** — `LastCalcualteThreeMonthsCost` is one
+  field written for every company on each day tick, and the buy-offer dialog
+  reads it as the player's cost. The warning can use an AI company's cost, and
+  a multi-day time skip inflates it.
+- **Missing daily income** — daily income is added with the default
+  `registerProfit: false`, so colonist and comm-sat income never reaches
+  `TotalProfit`. The end-game "money earned" stat only counts market sales and
+  contract rewards.
+
+## The fix
+
+- The upkeep tooltip's income lines are scaled to a month so they match
+  Expenses and the Monthly balance. The stored summary is untouched, so other
+  mods still see the game's original value.
+- Communication-satellite income is split between the facilities covering a
+  body by enabled capacity, so the total equals the single-facility value
+  instead of doubling.
+- Research upkeep is read from each company's own research slot, so AI companies
+  pay their own research costs and are unaffected by the player's research.
+- The player's three-month cost is recomputed from the player's own daily cost
+  after the per-company loop, so the buy warning uses the player's numbers and
+  survives time skips.
+- Daily colonist and comm-sat income is registered as profit, so it appears in
+  the end-game "money earned" statistic.
 
 ## Requirements
 

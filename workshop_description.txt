@@ -1,17 +1,31 @@
 [h1]Accurate Accounting[/h1]
 
-Corrects several mistakes in Solar Expanse's income accounting.
+Solar Expanse gets most of the income maths right, but several totals are displayed or charged in the wrong place. This mod makes the accounting add up: monthly income is shown as monthly, communication satellites no longer pay the same coverage twice, each company pays its own research upkeep, the buy warning uses the player's own costs, and daily income counts towards the end-game "money earned" statistic.
+
+[h2]The problem[/h2]
+
+The upkeep tooltip builds a per-day income summary, then prints it beside monthly expenses and a monthly balance. Income, Colonists and Communication Satellites therefore look 30x smaller than they are, and the breakdown does not reconcile with Expenses.
+
+Each communication-satellite facility is paid the income of the whole body's coverage. Two separate satellite facilities over the same body are both paid the full amount, so the planet's satellite income roughly doubles.
+
+The per-company cost calculation reads the player's ResearchManager. Every AI company is charged the player's research upkeep, and starting or stopping player research changes AI costs.
+
+EconomySystem.LastCalcualteThreeMonthsCost is one field written for every company on each day tick, and the buy-offer dialog reads it as the player's cost. The warning can use an AI company's cost, and a multi-day time skip inflates it.
+
+Daily income is added without registerProfit, so colonist and comm-sat income never reaches TotalProfit. The end-game "money earned" statistic only counts market sales and contract rewards, not the income your colonies and satellites generate.
+
+[h2]The fix[/h2]
 
 [list]
-[*] The upkeep tooltip's income lines are scaled to a month so they match the monthly balance and expenses.
-[*] Communication-satellite income is split between the facilities covering a body instead of being paid in full to each one.
-[*] Research upkeep is charged to each company from its own research slot, not the player's.
-[*] The buy-offer bankruptcy warning uses the player's own three-month cost.
-[*] Daily colonist and comm-sat income counts towards the end-game "money earned" statistic.
+[*] The upkeep tooltip's income lines are scaled to a month, so they match Expenses and the Monthly balance. The stored summary is untouched, so other mods still see the game's original value.
+[*] Communication-satellite income is split between the facilities covering a body by enabled capacity, so the total equals the single-facility value instead of doubling.
+[*] Research upkeep is read from each company's own research slot, so AI companies pay their own research costs and are unaffected by the player's research.
+[*] The player's three-month cost is recomputed from the player's own daily cost after the per-company loop, so the buy warning uses the player's numbers and survives time skips.
+[*] Daily colonist and comm-sat income is registered as profit, so it appears in the end-game "money earned" statistic.
 [/list]
 
-Requires BepInEx 5. Every fix can be disabled independently in the config.
+Every fix is independent and can be disabled in the config, so a fix that does not match your game can be isolated without removing the mod.
 
-Built and tested against Solar Expanse 0.26.12.2.15.
+Requires BepInEx 5. Built and tested against Solar Expanse 0.26.12.2.15.
 
 Source: https://github.com/Grokent/accurate_accounting
