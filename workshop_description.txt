@@ -28,4 +28,4 @@ Every fix is independent and can be disabled in the config, so a fix that does n
 
 Requires BepInEx 5. Built and tested against Solar Expanse 0.26.12.2.15.
 
-Source: https://github.com/Grokent/accurate_accounting
+Source: https://github.com/Grokent/solar_expanse_accurate_accounting

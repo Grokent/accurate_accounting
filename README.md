@@ -150,4 +150,4 @@ Solar Expanse and all related content are © SpaceOps. This is an unofficial
 fan-made mod with no affiliation with or endorsement from SpaceOps. All rights
 to the game and its assets remain with them.
 
-Repository: <https://github.com/Grokent/accurate_accounting>
+Repository: <https://github.com/Grokent/solar_expanse_accurate_accounting>
