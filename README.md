@@ -105,6 +105,28 @@ Requires the .NET SDK and a Solar Expanse install containing BepInEx 5 and
 `PATH`. The build copies the DLL into
 `<game>/BepInEx/plugins/AccurateAccounting/`.
 
+## Steam Workshop
+
+Workshop page: <https://steamcommunity.com/sharedfiles/filedetails/?id=3851963567>
+
+Upload from the in-game console on the title/main-menu screen:
+
+```
+SendToWorkshop jason.solarexpanse.accurateaccounting "BepInEx;Fixes"
+```
+
+For later updates, pass the Workshop ID as the third argument:
+
+```
+SendToWorkshop jason.solarexpanse.accurateaccounting "BepInEx;Fixes" 3851963567
+```
+
+> **The open console swallows every mouse click.** Close it with the **X in
+> its upper-left corner** before clicking the uploader's OK button.
+
+The in-game uploader only writes the version number, so the Workshop
+description is maintained by hand from [`workshop_description.txt`](workshop_description.txt).
+
 ## License and credits
 
 The plugin's own code is MIT licensed (see `LICENSE`). BepInEx and Harmony are
